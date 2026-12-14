@@ -24,8 +24,15 @@ Collecting only what the notebooks use in one package keeps their dependency tre
 
 ## Installation
 
-The package is not registered. Clone it into `~/.julia/dev` next to
-StatisticalRethinkingTuringPluto, which finds it there through `[sources]`:
+The package is registered in Julia's General registry:
+
+```julia
+using Pkg
+Pkg.add("StatisticalRethinkingTuringPlutoSupport")
+```
+
+The StatisticalRethinkingTuringPluto notebooks use a clone in `~/.julia/dev`
+next to that project, which finds it there through `[sources]`:
 
 ```
 $ cd ~/.julia/dev

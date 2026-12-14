@@ -9,7 +9,8 @@ which work through *Statistical Rethinking* (2nd edition) with Pluto, using
 translations of the Stan models in
 [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl);
 Stan (through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl) v7) remains available to
-check a translation against the original.
+check a translation against the original: load CmdStan.jl next to this package
+(`using CmdStan`) and the CmdStanExt package extension adds the Stan functions.
 
 This package started as a copy of
 [StatisticalRethinkingDHMCPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingDHMCPlutoSupport.jl):
@@ -31,8 +32,9 @@ $ cd ~/.julia/dev
 $ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl.git StatisticalRethinkingTuringPlutoSupport
 ```
 
-This package needs Julia 1.11 or later. Running the Stan version of a model also needs a
-CmdStan installation (≥ 2.40); see the CmdStan.jl README. The Turing.jl models do not.
+This package needs Julia 1.11 or later. Running the Stan version of a model also needs
+CmdStan.jl in the environment (`using CmdStan`) and a CmdStan installation (≥ 2.40); see the
+CmdStan.jl README. The Turing.jl models need neither.
 
 ## Contents
 
@@ -71,26 +73,24 @@ Always available after `using StatisticalRethinkingTuringPlutoSupport`:
 
   Also exported: `logsumexp`, `log1pexp` and `softmax` (from StatsFuns).
 
-* Shared notebook code on top of CmdStan.jl:
+* Shared notebook code:
 
   | Function | Does | Replaces (Stan.jl v10) |
   |---|---|---|
-  | `posterior_df(fit)` | draws as a DataFrame, one column per variable element, no `chain`/`draw`/`__` columns | `read_samples(m, :dataframe)` |
-  | `posterior_df(q)` | the draws of a `quap` result | `sample(qm)` |
-  | `fit_summary(fit, [:a, :b])` | `stansummary` rows for those variables (`:b` selects `b[1]`, `b[2]`, …) | `describe(m, [:a, :b])` |
   | `summary_value(ms, :a, :mean)` | one statistic for one parameter from a `fit_summary`/`model_summary` table | `ms[:a, :mean]` |
-  | `distr(q)` | `Normal` (one parameter) or `MvNormal` from a `quap` result | `qm.distr` |
+  | `compare_models("m1" => ll1, "m2" => ll2)` | WAIC/PSIS comparison of pointwise log likelihoods, as R's `compare()` | |
   | `notebook_layout(; left, right)` | the page-width `<style>` cell | the `html"<style>…"` cell |
 
-* Re-exported: Turing.jl, `Chains` and `replacenames` from MCMCChains.jl, CmdStan.jl, CSV, DataFrames, Distributions, StatsBase, Statistics, Random, LinearAlgebra,
+* Re-exported: Turing.jl, `Chains` and `replacenames` from MCMCChains.jl, CSV, DataFrames, Distributions, StatsBase, Statistics, Random, LinearAlgebra,
   NamedArrays, KernelDensity, LaTeXStrings and Graphs.
 
 Through package extensions, once the other packages are loaded:
 
 | Load | Adds |
 |---|---|
+| CmdStan | `compare_with_stan(name, prog, data, post)`; for CmdStan.jl results `posterior_df(fit)` (draws as a DataFrame, no `chain`/`draw`/`__` columns; Stan.jl v10's `read_samples(m, :dataframe)`), `posterior_df(q)` and `distr(q)` of a `quap` result (v10's `sample(qm)`, `qm.distr`), `fit_summary(fit, [:a, :b])` (`stansummary` rows; v10's `describe(m, [:a, :b])`), and `loglik(fit)` for `compare_models` |
 | Makie (or CairoMakie) | `trankplot`, `plot_chains`, `pairplot`, `plot_model_coef`, `getellipsepoints` |
-| Makie, with CmdStan.jl results | `plot_model_coef([fit1, fit2], [:a, :b])` for a vector of `StanResult`s |
+| Makie and CmdStan | `plot_model_coef([fit1, fit2], [:a, :b])` for a vector of `StanResult`s |
 | CausalInference | `adjustment_sets`, `implied_independencies`, `equivalent_dags` and `instrumental_variables`, as in R's `dagitty` |
 | CausalInference | `create_pcalg_gauss_dag`, `create_pcalg_cmi_dag`, `create_fci_dag`, `create_ges_dag`, `all_paths`, `skeleton_graph`, `to_gv`, and `dsep` / `backdoor_criterion` / `is_collider` / `list_backdoor_adjustment` methods for the DAG types |
 | GraphViz and CairoMakie | `gvplot`, `create_png_image` |
@@ -102,7 +102,7 @@ support of the priors: `sigma ~ Uniform(0, 50)` keeps `sigma` in (0, 50).
 
 ```julia
 using CairoMakie
-using StatisticalRethinkingTuringPlutoSupport     # also loads Turing.jl and CmdStan.jl
+using StatisticalRethinkingTuringPlutoSupport     # also loads Turing.jl
 
 howell = CSV.read(sr_datadir("Howell1.csv"), DataFrame)
 adults = howell[howell.age .>= 18, :]
@@ -126,6 +126,8 @@ trankplot(post, "mu")
 The same model with Stan, to check the translation:
 
 ```julia
+using CmdStan     # loads the CmdStanExt extension
+
 m4_1s = StanModel("m4_1", "
 data { int N; vector[N] height; }
 parameters { real mu; real<lower=0, upper=50> sigma; }

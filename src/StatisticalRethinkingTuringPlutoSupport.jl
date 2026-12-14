@@ -12,11 +12,12 @@ It re-exports Turing.jl and MCMCChains.jl, and adds `turing_sample`,
 `turing_quap` (the quadratic approximation, as rethinking's `quap()`) and
 Stan-style log probability functions (`binomial_logit_lpmf`, …) on top of them.
 
-It also re-exports CmdStan.jl, so a notebook can run the Stan version of a
-model next to its translation (`posterior_df`, `fit_summary`, `distr`,
-`compare_posteriors`), and has the shared notebook code (`notebook_layout`). Plotting and
-causal-graph functions live in package extensions and become available once
-Makie/CairoMakie, CausalInference or GraphViz is loaded.
+CmdStan.jl is optional: with `using CmdStan` a notebook can run the Stan
+version of a model next to its translation (`compare_with_stan`, and
+`posterior_df`, `fit_summary`, `distr` of Stan fits). It has the shared notebook
+code (`notebook_layout`). The CmdStan, plotting and causal-graph functions live in
+package extensions and become available once CmdStan, Makie/CairoMakie,
+CausalInference or GraphViz is loaded.
 """
 module StatisticalRethinkingTuringPlutoSupport
 
@@ -25,7 +26,6 @@ using Reexport
 @reexport using CSV, DataFrames, Distributions
 @reexport using StatsBase, Statistics, Random, LinearAlgebra
 @reexport using NamedArrays, KernelDensity, LaTeXStrings, Graphs
-@reexport using CmdStan
 @reexport using Turing
 @reexport using MCMCChains: MCMCChains, Chains, replacenames
 using Turing: DynamicPPL
@@ -77,9 +77,9 @@ include("rethinking/lppd.jl")
 include("rethinking/psis.jl")
 include("rethinking/sample_dataframe.jl")
 
-# Shared notebook code on top of CmdStan.jl
-include("stan/results.jl")
-include("stan/compare.jl")
+# Model comparison, and the functions the CmdStanExt extension adds methods to
+include("general/compare_models.jl")
+include("stan/stubs.jl")
 include("notebook/layout.jl")
 
 # Translated models: sampling with Turing.jl and its results
@@ -98,7 +98,15 @@ include("plotting/stubs.jl")
 include("causal/dag_types.jl")
 include("causal/dag.jl")
 include("causal/stubs.jl")
-include("stan/plotting.jl")
+
+# A MethodError for a CmdStan function says to load CmdStan.jl.
+function __init__()
+    Base.Experimental.register_error_hint(MethodError) do io, exc, argtypes, kwargs
+        exc.f in (compare_with_stan, fit_summary) || return
+        Base.get_extension(@__MODULE__, :CmdStanExt) === nothing || return
+        print(io, "\n$(nameof(exc.f)) needs CmdStan.jl: run `using CmdStan` first.")
+    end
+end
 
 export
     default_figure_resolution,

@@ -1,4 +1,5 @@
 @testset "CmdStan.jl helpers" begin
+    @test Base.get_extension(StatisticalRethinkingTuringPlutoSupport, :CmdStanExt) !== nothing
     @test notebook_layout() isa HTML
     @test occursin("38%", repr("text/html", notebook_layout(right = "max(200px, 38%)")))
 

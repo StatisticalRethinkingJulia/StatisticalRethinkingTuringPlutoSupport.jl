@@ -1,4 +1,5 @@
 using StatisticalRethinkingTuringPlutoSupport
+using CmdStan
 using Test
 
 @testset "StatisticalRethinkingTuringPlutoSupport" begin

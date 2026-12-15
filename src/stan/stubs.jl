@@ -1,5 +1,4 @@
-# Functions whose CmdStan.jl methods live in the CmdStanExt extension (`using CmdStan`),
-# and `summary_value`, which works on any summary table.
+# compare_with_stan is implemented in the CmdStanExt extension (`using CmdStan`).
 
 """
     compare_with_stan(name, prog, data, post; method = Sample(),
@@ -25,38 +24,3 @@ Defined by the CmdStanExt extension: needs `using CmdStan` (and a CmdStan
 installation, see the CmdStan.jl README).
 """
 function compare_with_stan end
-
-"""
-    fit_summary(fit::StanResult, pars = nothing; kwargs...) -> DataFrame
-
-CmdStan's `stansummary` of `fit` as a `DataFrame`, restricted to `pars`
-(Symbols or Strings) when given. A name selects the scalar of that name and
-every element of a container (`:b` selects `"b[1]"`, `"b[2]"`, …). Names
-that are not in the summary are ignored. Keywords go to `stan_summary`
-(e.g. `percentiles = [5.5, 50, 94.5]`).
-
-Replaces v10's `describe(m, [:a, :b])`. Defined by the CmdStanExt extension:
-needs `using CmdStan`.
-"""
-function fit_summary end
-
-"""
-    summary_value(ms::DataFrame, par, stat)
-
-The `stat` column of the row for parameter `par` in a summary table:
-`model_summary(...)` (rows named in its `parameters` column) or
-`fit_summary(...)` (rows named in its `name` column). Replaces v10's
-`ms[:a, :mean]` indexing of summary DataFrames.
-
-### Example
-```julia
-ms = model_summary(post, [:a, :b, :sigma])
-summary_value(ms, :a, :mean) .+ summary_value(ms, :b, :mean) .* x
-```
-"""
-function summary_value(ms::DataFrame, par, stat)
-    col = "parameters" in names(ms) ? ms.parameters : ms.name
-    i = findfirst(==(string(par)), string.(col))
-    isnothing(i) && throw(ArgumentError("no row for parameter $(par)"))
-    ms[i, Symbol(stat)]
-end

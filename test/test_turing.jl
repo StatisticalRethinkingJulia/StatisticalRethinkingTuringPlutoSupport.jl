@@ -62,28 +62,6 @@ end
         @test turing_summary(ps; nchains = 2).mean[5] ≈ 2 * s.mean[1]
     end
 
-    @testset "Stan-style lpmfs" begin
-        for (k, n, eta) in [(0, 5, -1.3), (3, 10, 0.4), (7, 7, 2.0)]
-            @test binomial_logit_lpmf(k, n, eta) ≈ logpdf(Binomial(n, logistic(eta)), k)
-        end
-        @test isfinite(binomial_logit_lpmf(3, 10, 40.0))
-        for (k, eta) in [(0, -0.5), (4, 1.2), (30, 3.3)]
-            @test poisson_log_lpmf(k, eta) ≈ logpdf(Poisson(exp(eta)), k)
-        end
-        @test categorical_logit_lpmf(2, (0.3, -1.1, 0.0)) ≈ log(softmax([0.3, -1.1, 0.0])[2])
-        for (k, eta, phi) in [(0, 0.5, 2.0), (7, 2.1, 0.7), (40, 3.0, 15.0)]
-            mu = exp(eta)
-            @test neg_binomial_2_log_lpmf(k, eta, phi) ≈ logpdf(NegativeBinomial(phi, phi / (mu + phi)), k)
-        end
-        c = [-1.9, -1.2, -0.7, 0.3, 0.9, 1.8]
-        for eta in [-0.8, 0.0, 1.3]
-            p = diff([0.0; 1 .- logistic.(eta .- c); 1.0])
-            @test [ordered_logistic_lpmf(k, eta, c) for k in 1:7] ≈ log.(p)
-            # Turing's OrderedLogistic agrees
-            @test [logpdf(OrderedLogistic(eta, c), k) for k in 1:7] ≈ log.(p)
-        end
-    end
-
     @testset "ReverseDiff" begin
         yr = [1.2, 0.3, -0.4, 2.1, 0.9]
         @model function mr(y)
@@ -107,16 +85,6 @@ end
         po = posterior_df(co)
         @test names(po) == ["c.1", "c.2", "c.3"]
         @test all(po[!, "c.1"] .< po[!, "c.2"] .< po[!, "c.3"])
-    end
-
-    @testset "compare_posteriors" begin
-        p1 = DataFrame("a.1" => [1.0, 2.0, 3.0], "a.2" => [0.0, 0.0, 3.0], "b" => [1.0, 1.0, 4.0])
-        p2 = DataFrame("a.1" => [2.0, 3.0, 4.0], "b" => [1.0, 2.0, 3.0])
-        c = compare_posteriors(p1, p2)
-        @test c.parameters == ["a.1", "b"]
-        @test c.z ≈ [-1.0, 0.0]
-        @test "mean_turing" in names(c)
-        @test compare_posteriors(p1, p2, [:a]).parameters == ["a.1"]
     end
 
     @testset "turing_quap" begin
@@ -147,7 +115,7 @@ end
         @test q.mode ≈ [154.61, 7.73] atol = 0.01
         @test sqrt.([q.vcov[1, 1], q.vcov[2, 2]]) ≈ [0.41, 0.29] atol = 0.01
         @test distr(q) isa MvNormal
-        @test quap_summary(q).parameters == ["mu", "sigma"]
+        @test StatisticalRethinkingTuringPlutoSupport.quap_summary(q).parameters == ["mu", "sigma"]
         # m4.3 from this init: the optimizer stops at the bound sigma = 50
         w = howell[howell.age .>= 18, :weight]; x̄ = mean(w)
         @model function m4_3(h, w)

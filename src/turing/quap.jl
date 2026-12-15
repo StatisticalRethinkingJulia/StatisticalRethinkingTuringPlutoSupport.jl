@@ -57,7 +57,7 @@ negative Hessian of the log density there.
 to `maximum_a_posteriori`.
 
 Use `distr(q)` for the approximation as a distribution, `posterior_df(q; draws)`
-for draws from it (rethinking's `extract.samples`) and `quap_summary(q)` for
+for draws from it (rethinking's `extract.samples`) and `show(q)` for
 rethinking's `precis()`.
 
 ### Example
@@ -106,12 +106,8 @@ function posterior_df(q::TuringQuap; draws::Integer = 4000, rng = Random.default
     DataFrame(X, q.names)
 end
 
-"""
-    quap_summary(q::TuringQuap) -> DataFrame
-
-Mode, standard deviation and 89% interval of each parameter, as rethinking's
-`precis()` of a `quap()` result.
-"""
+# Mode, standard deviation and 89% interval of each parameter, as rethinking's
+# `precis()` of a `quap()` result: what `show` prints for a TuringQuap.
 function quap_summary(q::TuringQuap)
     sd = sqrt.(max.(0, [q.vcov[i, i] for i in eachindex(q.names)]))
     z = quantile(Normal(), 0.945)

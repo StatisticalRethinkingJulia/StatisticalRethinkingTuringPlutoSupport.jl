@@ -1,6 +1,6 @@
 name = "StatisticalRethinkingTuringPlutoSupport"
 uuid = "541c7e37-2d98-499f-ad33-62b08dfd61d6"
-version = "0.2.0"
+version = "0.1.0"
 authors = ["Rob J Goedman <goedman@icloud.com>"]
 
 [deps]
@@ -18,9 +18,6 @@ CmdStan = "593b3428-ca2f-500c-ae53-031589ec8ddd"
 
 [extensions]
 CmdStanExt = "CmdStan"
-
-[sources]
-StatisticalRethinking = {path = "../StatisticalRethinking"}
 
 [compat]
 Bijectors = "0.15, 0.16"

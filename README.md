@@ -1,6 +1,7 @@
 # StatisticalRethinkingTuringPlutoSupport.jl
 
 [![CI](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl/actions/workflows/CI.yml)
+[![Coverage](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl)
 
 The package the
 [StatisticalRethinkingTuringPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl) notebooks

@@ -5,9 +5,15 @@
 
 The support package of the [StatisticalRethinkingTuringPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl) notebooks, which work through *Statistical Rethinking* (2nd edition) with [Turing.jl](https://github.com/TuringLang/Turing.jl) and [Pluto](https://plutojl.org). It re-exports [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) v6, the shared base of the three notebook projects (datasets via `sr_datadir`, summaries, intervals, model comparison, plotting and causal-graph extensions), and adds only the Turing.jl code.
 
-The notebook project installs this package for you (see [Running the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/#Running-the-notebooks)). The [StatisticalRethinking.jl documentation](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/) describes the three projects and how the packages fit together.
+## Usage
 
-## Installation
+To work through the book, you don't install this package yourself: use the [StatisticalRethinkingTuringPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl) notebooks. Their project depends on this package, so installing the notebook project (`Pkg.instantiate()`) installs it, together with StatisticalRethinking.jl, and each notebook loads it with one `using` line. [Running the notebooks](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/#Running-the-notebooks) shows the steps.
+
+The [StatisticalRethinking.jl documentation](https://statisticalrethinkingjulia.github.io/StatisticalRethinking.jl/dev/) describes the three notebook projects and how the packages fit together.
+
+## Installation (for updates or maintenance)
+
+Add the package yourself only to work on it, or to use its functions outside the notebooks:
 
 ```julia
 julia> using Pkg
@@ -41,7 +47,7 @@ With CmdStan.jl loaded, StatisticalRethinking.jl's CmdStan extension adds `poste
 
 Re-exported: StatisticalRethinking.jl, Turing.jl, and `Chains` and `replacenames` from MCMCChains.jl.
 
-## Usage
+## Example
 
 A model is a Turing.jl `@model` function of the data. Constraints come from the
 support of the priors: `sigma ~ Uniform(0, 50)` keeps `sigma` in (0, 50).

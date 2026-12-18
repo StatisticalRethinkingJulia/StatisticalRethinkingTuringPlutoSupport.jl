@@ -7,4 +7,5 @@ StatisticalRethinkingTuringPlutoSupport = "541c7e37-2d98-499f-ad33-62b08dfd61d6"
 StatisticalRethinkingTuringPlutoSupport = {path = ".."}
 
 [compat]
+CmdStan = "7"
 Documenter = "1"
